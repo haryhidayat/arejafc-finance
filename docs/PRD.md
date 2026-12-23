@@ -6,7 +6,7 @@ Aplikasi catatan keuangan tim sepak bola berbasis Google Apps Script
 |---|---|
 | Versi | 1.0 |
 | Tanggal | 23 Desember 2026 |
-| Status | Menunggu persetujuan pemilik |
+| Status | Disetujui pemilik |
 | Bahasa aplikasi | Indonesia |
 | Mata uang dan zona waktu | Rupiah, Asia/Jakarta (WIB) |
 
@@ -111,7 +111,7 @@ Tampilan dan server dipisah agar link lebih rapi, tampilan lebih cepat dimuat, d
 
 **Pengaturan:** kunci, nilai
 
-- `nama_aplikasi`, `nama_tim`, `logo_file_id`, `logo_versi`, `warna_tema`, `pemegang_nama`, `pemegang_jabatan`, `email_laporan`, `laporan_aktif`
+- `nama_aplikasi`, `nama_tim`, `logo_mode`, `logo_file_id`, `logo_versi`, `warna_tema`, `pemegang_nama`, `pemegang_jabatan`, `email_laporan`, `laporan_aktif`
 
 **Log:** waktu, admin_id, aksi, data_id. PIN tidak pernah ditulis di sini.
 
@@ -119,7 +119,7 @@ Tampilan dan server dipisah agar link lebih rapi, tampilan lebih cepat dimuat, d
 
 - Folder `Areja FC Finance/Logo` dan `Areja FC Finance/Bukti`, keduanya **privat**.
 - Foto bukti hanya dikirim lewat server setelah admin terbukti login. Tidak ada link Drive publik.
-- Logo awal: `assets/logo-default.png` di repo ini.
+- Logo awal: `assets/logo-default.webp` (versi asli: `assets/logo-default.png`) di repo ini.
 
 ### 4.4 Script Properties
 
@@ -273,11 +273,11 @@ Format jawaban server: `{ "ok": true, "data": {} }` atau `{ "ok": false, "error"
 
 | Aksi | Akses |
 |---|---|
-| `getPublicData`, `getReport`, `getMatches`, `getLogo`, `login` | Publik |
+| `getPublicData` (saldo, laporan, dan pertandingan sekaligus), `getLogo`, `login` | Publik |
 | `logout`, `changeOwnPin` | Admin |
 | `listTransactions`, `saveTransaction`, `deleteTransaction`, `getProof` | Admin |
 | `saveMatch`, `deleteMatch` | Admin |
-| `saveSettings`, `uploadLogo`, `saveCategory`, `listAdmins`, `saveAdmin`, `sendTestReport` | Admin Utama |
+| `getSettings`, `saveSettings`, `uploadLogo`, `saveCategory`, `saveAdmin`, `sendTestReport` | Admin Utama |
 
 Token dan PIN dikirim dalam isi permintaan POST, tidak pernah di alamat link.
 
@@ -287,8 +287,9 @@ Token dan PIN dikirim dalam isi permintaan POST, tidak pernah di alamat link.
 
 ```
 index.html, css/, js/        tampilan (GitHub Pages)
-assets/logo-default.png      logo awal
+assets/                      logo awal, ikon, huruf
 backend/                     kode Google Apps Script
+tests/                       pengujian server
 docs/                        PRD dan panduan pemasangan
 ```
 
@@ -321,7 +322,7 @@ Fungsi `setup()` harus aman dijalankan ulang tanpa menghapus data. Pada akun Git
 | 10 | Skor 3-1, 2-2, 0-1 | Menang 1, seri 1, kalah 1, selisih gol +1 |
 | 11 | Kirim laporan percobaan | Email dan PDF diterima, angkanya sama dengan aplikasi |
 | 12 | Nonaktifkan Admin Utama terakhir | Ditolak dengan pesan jelas |
-| 13 | Isi keterangan dengan kode HTML atau rumus | Tampil sebagai teks biasa |
+| 13 | Isi keterangan dengan kode HTML atau rumus | Kode HTML tampil sebagai teks biasa, tanda rumus di awal dibuang |
 
 ---
 
