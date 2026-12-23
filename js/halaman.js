@@ -201,8 +201,7 @@ function halamanPertandingan() {
 function halamanMasuk() {
   return [gambarKepala('Masuk sebagai admin'), `<form class="kartu form-masuk" data-form="masuk" novalidate>
     <p>Khusus pengurus yang mencatat kas. Untuk melihat laporan, Anda tidak perlu masuk.</p>
-    <label class="kolom-isi">Nama admin<input name="nama" autocomplete="username" autocapitalize="words" required></label>
-    <label class="kolom-isi">PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></label>
+    <label class="kolom-isi isi-pin">Masukkan PIN Anda<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></label>
     <p class="galat" role="alert" hidden></p><button class="tombol lebar" type="submit">Masuk</button></form>`];
 }
 

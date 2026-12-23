@@ -295,8 +295,8 @@ function daftarAdmin() {
 function formAdmin(lama) {
   bukaDialog({
     judul: lama ? 'Ubah admin' : 'Tambah admin', tombol: 'Simpan',
-    isi: kolom('Nama', `name="nama" maxlength="30" autocomplete="off" value="${aman(lama?.nama)}"`, 'Nama ini dipakai untuk masuk.') +
-      kolom(lama ? 'PIN baru (kosongkan bila tidak diganti)' : 'PIN', 'name="pin" inputmode="numeric" maxlength="6" autocomplete="off"', '4 sampai 6 angka') +
+    isi: kolom('Nama', `name="nama" maxlength="30" autocomplete="off" value="${aman(lama?.nama)}"`, 'Tercatat di setiap transaksi yang ditulis admin ini.') +
+      kolom(lama ? 'PIN baru (kosongkan bila tidak diganti)' : 'PIN', 'name="pin" inputmode="numeric" maxlength="6" autocomplete="off"', '4 sampai 6 angka, harus berbeda dari admin lain.') +
       `<fieldset class="kolom-isi"><legend>Peran</legend>${pilihanJenis('peran', [['bendahara', 'Bendahara'], ['utama', 'Admin Utama']], lama?.peran || 'bendahara')}<small>Bendahara hanya mencatat transaksi dan pertandingan. Admin Utama bisa mengatur semuanya.</small></fieldset>` +
       (lama ? saklarAktif(lama.aktif, 'Boleh masuk') : ''),
     async kirim(f) {

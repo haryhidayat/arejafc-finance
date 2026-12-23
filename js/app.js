@@ -176,8 +176,8 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   const f = new FormData(e.target);
   jalankan(e.target, async () => {
-    if (!f.get('nama').trim() || !f.get('pin')) salah('Isi nama dan PIN dulu.');
-    mulaiSesi(await panggil('login', { nama: f.get('nama'), pin: f.get('pin') }));
+    if (!f.get('pin')) salah('Isi PIN dulu.');
+    mulaiSesi(await panggil('login', { pin: f.get('pin') }));
     location.hash = 'beranda';
     gambar();
     beriPesan('Selamat datang, ' + admin().nama + '.');

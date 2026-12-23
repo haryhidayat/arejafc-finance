@@ -170,25 +170,25 @@ function ambilLogo_() {
 // LOGIN DAN SESI
 // ============================================================
 
+/** Masuk cukup dengan PIN. Karena itu setiap admin wajib punya PIN yang berbeda. */
 function login_(d) {
-  const nama = String(d.nama || '').trim().toLowerCase();
   const pin = String(d.pin || '').trim();
-  if (!nama || !pin) galat_('Isi nama dan PIN dulu.');
-  const admin = tabel_('Admin').filter(function (a) {
-    return a.nama.toLowerCase() === nama && benar_(a.aktif);
-  })[0];
-  cekPin_(nama, admin, pin);
-  return buatSesi_(admin);
+  if (!pin) galat_('Isi PIN dulu.');
+  const cocok = tabel_('Admin').filter(function (a) { return benar_(a.aktif) && a.pin === pin; });
+  cekPercobaan_('login', cocok.length > 0, 'PIN salah.');
+  // Hanya bisa terjadi bila PIN diubah langsung di Sheets.
+  if (cocok.length > 1) galat_('PIN ini dipakai lebih dari satu admin. Bedakan PIN-nya di sheet Admin.');
+  return buatSesi_(cocok[0]);
 }
 
-/** Memeriksa PIN sambil menghitung kegagalan. Dikunci agar percobaan serentak tetap terhitung. */
-function cekPin_(nama, admin, pin) {
+/** Menghitung kegagalan. Dikunci agar percobaan serentak tetap terhitung. */
+function cekPercobaan_(nama, benar, pesan) {
   denganKunci_(function () {
     const cache = CacheService.getScriptCache();
-    const kGagal = 'gagal_' + sidik_(nama);
-    const kKunci = 'kunci_' + sidik_(nama);
+    const kGagal = 'gagal_' + nama;
+    const kKunci = 'kunci_' + nama;
     if (cache.get(kKunci)) galat_('Terlalu banyak salah PIN. Coba lagi setelah 5 menit.', 'TERKUNCI');
-    if (admin && admin.pin === pin) {
+    if (benar) {
       cache.remove(kGagal);
       return;
     }
@@ -199,8 +199,12 @@ function cekPin_(nama, admin, pin) {
       galat_('Terlalu banyak salah PIN. Coba lagi setelah 5 menit.', 'TERKUNCI');
     }
     cache.put(kGagal, String(gagal), 900);
-    galat_('Nama atau PIN salah. Sisa percobaan: ' + (MAKS_SALAH_PIN - gagal) + '.', 'PIN');
+    galat_(pesan + ' Sisa percobaan: ' + (MAKS_SALAH_PIN - gagal) + '.', 'PIN');
   });
+}
+
+function pinDipakai_(pin, kecualiId) {
+  return tabel_('Admin').some(function (a) { return a.pin === pin && a.id !== kecualiId; });
 }
 
 function buatSesi_(admin) {
@@ -232,9 +236,15 @@ function logout_(d, ctx) {
 
 function gantiPinSendiri_(d, ctx) {
   const baru = pinValid_(d.pin_baru);
-  cekPin_(ctx.admin.nama.toLowerCase(), ctx.admin, String(d.pin_lama || '').trim());
+  const percobaan = 'ganti_' + ctx.admin.id;
+  // PIN bentrok ikut dihitung sebagai percobaan, agar tidak dipakai menebak PIN admin lain.
+  // Keduanya diperiksa sekali jalan supaya hitungan tidak kembali ke nol di tengah.
+  const lamaBenar = ctx.admin.pin === String(d.pin_lama || '').trim();
+  cekPercobaan_(percobaan, lamaBenar && !pinDipakai_(baru, ctx.admin.id),
+    lamaBenar ? 'PIN baru ini tidak bisa dipakai. Pilih PIN lain.' : 'PIN sekarang salah.');
   return denganKunci_(function () {
     const admin = cari_('Admin', ctx.admin.id);
+    if (pinDipakai_(baru, admin.id)) galat_('PIN baru ini tidak bisa dipakai. Pilih PIN lain.');
     admin.pin = baru;
     ubahBaris_('Admin', admin);
     catat_(ctx, 'ganti_pin_sendiri', admin.id);
@@ -475,6 +485,7 @@ function simpanAdmin_(d, ctx) {
     if (lain.some(function (a) { return a.nama.toLowerCase() === nama.toLowerCase(); })) {
       galat_('Nama admin itu sudah dipakai.');
     }
+    if (pinDipakai_(pin || lama.pin, lama ? lama.id : '')) galat_('PIN itu sudah dipakai admin lain. Setiap admin harus punya PIN berbeda.');
     const aktif = d.aktif === false ? 'FALSE' : 'TRUE';
     const adaUtama = lain.some(function (a) { return a.peran === 'utama' && benar_(a.aktif); });
     if (!adaUtama && !(peran === 'utama' && aktif === 'TRUE')) {
@@ -825,7 +836,7 @@ function setup() {
 
   console.log('SETUP SELESAI');
   console.log('Database: ' + buku.getUrl());
-  console.log('Login pertama: nama "Admin" dan PIN awal. Segera ganti PIN setelah masuk.');
+  console.log('Login pertama memakai PIN awal. Segera ganti PIN setelah masuk.');
   console.log('Lanjut: Deploy > New deployment > Web app.');
 }
 

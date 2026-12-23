@@ -35,7 +35,7 @@ Langkah ini membuat link `/exec` Anda tidak berubah:
 
 ## Bagian 3. Pertama kali masuk
 
-1. Buka aplikasi, ketuk **Masuk**. Isi nama `Admin` dan PIN `1234`.
+1. Buka aplikasi, ketuk **Masuk**, lalu isi PIN `1234`.
 2. **Segera ganti PIN** lewat peringatan kuning di Beranda. PIN 6 angka lebih aman.
 3. Buka **Pengaturan** dan isi pemegang keuangan, admin lain, serta email laporan. Email awalnya memakai akun Google Anda.
 4. Di **Laporan bulanan**, ketuk **Kirim laporan percobaan** dan periksa email Anda.
@@ -45,7 +45,7 @@ Di HP, buka menu browser lalu pilih **Tambahkan ke layar utama** agar aplikasi m
 ## Hal penting
 
 - **Jangan bagikan file Google Sheets-nya.** PIN tersimpan apa adanya di sheet `Admin`.
-- **Lupa PIN?** Buka sheet `Admin`, lalu ganti isi kolom `pin` dengan 4-6 angka.
+- **Lupa PIN?** Buka sheet `Admin`, lalu ganti isi kolom `pin` dengan 4-6 angka. Setiap admin harus punya PIN berbeda.
 - **Salah hapus?** Di sheet `Transaksi` atau `Pertandingan`, ubah kolom `dihapus` menjadi `FALSE`.
 - Perubahan yang dibuat langsung di Sheets muncul di aplikasi paling lama 5 menit kemudian.
 - Setiap kali `Kode.gs` diubah, ulangi langkah **Pasang ke link yang sudah ada**.

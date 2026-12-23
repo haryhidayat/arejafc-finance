@@ -28,7 +28,7 @@ test('aksi admin tanpa token ditolak, Bendahara tidak bisa mengubah pengaturan',
   assert.equal(a.kirim('constructor').ok, false);
   const t = a.masuk();
   assert.ok(a.kirim('saveAdmin', { nama: 'Budi', pin: '0123', peran: 'bendahara' }, t).ok);
-  const b = a.masuk('budi', '0123');
+  const b = a.masuk('0123');
   assert.ok(a.kirim('saveTransaction', trx(), b).ok);
   for (const aksi of ['getSettings', 'saveSettings', 'uploadLogo', 'saveCategory', 'saveAdmin', 'sendTestReport']) assert.equal(a.kirim(aksi, {}, b).code, 'AKSES', aksi);
   assert.ok(!/pin|0123/.test(JSON.stringify(a.kirim('getSettings', {}, t))));
@@ -42,11 +42,11 @@ test('kiriman ganda tidak membuat transaksi ganda', () => {
 
 test('PIN salah 5 kali terkunci 5 menit', () => {
   const a = muat();
-  for (let i = 0; i < 4; i++) assert.equal(a.kirim('login', { nama: 'Admin', pin: '0000' }).code, 'PIN');
-  assert.equal(a.kirim('login', { nama: 'Admin', pin: '0000' }).code, 'TERKUNCI');
-  assert.equal(a.kirim('login', { nama: 'Admin', pin: '1234' }).code, 'TERKUNCI');
+  for (let i = 0; i < 4; i++) assert.equal(a.kirim('login', { pin: '0000' }).code, 'PIN');
+  assert.equal(a.kirim('login', { pin: '0000' }).code, 'TERKUNCI');
+  assert.equal(a.kirim('login', { pin: '1234' }).code, 'TERKUNCI');
   a.waktu.ms += 301e3;
-  assert.ok(a.kirim('login', { nama: 'Admin', pin: '1234' }).ok);
+  assert.ok(a.kirim('login', { pin: '1234' }).ok);
 });
 
 test('ganti PIN dan penonaktifan menggugurkan sesi lama, sesi habis setelah 6 jam', () => {
@@ -55,9 +55,9 @@ test('ganti PIN dan penonaktifan menggugurkan sesi lama, sesi habis setelah 6 ja
   assert.equal(r.data.admin.pin_awal, false);
   assert.equal(a.kirim('listTransactions', {}, lama).code, 'SESI');
   assert.ok(a.kirim('listTransactions', {}, r.data.token).ok);
-  assert.equal(a.kirim('login', { nama: 'Admin', pin: '1234' }).ok, false);
+  assert.equal(a.kirim('login', { pin: '1234' }).ok, false);
   a.kirim('saveAdmin', { nama: 'Budi', pin: '4321' }, r.data.token);
-  const b = a.masuk('Budi', '4321'), id = a.kirim('getSettings', {}, r.data.token).data.admin[1].id;
+  const b = a.masuk('4321'), id = a.kirim('getSettings', {}, r.data.token).data.admin[1].id;
   a.kirim('saveAdmin', { id, nama: 'Budi', peran: 'bendahara', aktif: false }, r.data.token);
   assert.equal(a.kirim('listTransactions', {}, b).code, 'SESI');
   a.waktu.ms += 21601e3;
@@ -137,5 +137,18 @@ test('setup aman diulang', () => {
   assert.equal(a.g.props.SPREADSHEET_ID, id);
   assert.equal(a.g.pemicu.length, 1);
   assert.equal(a.sheet('Transaksi').length, 2);
-  assert.ok(a.kirim('login', { nama: 'Admin', pin: '9999' }).ok);
+  assert.ok(a.kirim('login', { pin: '9999' }).ok);
+});
+
+test('PIN harus berbeda antar admin dan tidak bisa dipakai menebak PIN lain', () => {
+  const a = muat(), t = a.masuk();
+  assert.match(a.kirim('saveAdmin', { nama: 'Budi', pin: '1234' }, t).error, /sudah dipakai/);
+  assert.ok(a.kirim('saveAdmin', { nama: 'Budi', pin: '4321' }, t).ok);
+  const b = a.masuk('4321');
+  assert.equal(a.kirim('login', { pin: '4321' }).data.admin.nama, 'Budi');
+  for (let i = 0; i < 4; i++) assert.equal(a.kirim('changeOwnPin', { pin_lama: '4321', pin_baru: '1234' }, b).code, 'PIN');
+  assert.equal(a.kirim('changeOwnPin', { pin_lama: '4321', pin_baru: '1234' }, b).code, 'TERKUNCI');
+  assert.ok(a.kirim('login', { pin: '1234' }).ok);
+  a.sheet('Admin')[2][2] = '1234';
+  assert.equal(a.kirim('login', { pin: '1234' }).ok, false);
 });

@@ -19,5 +19,5 @@ module.exports = function muat() {
     return JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ action, data, token }) } }).getContent());
   };
   const sheet = (n) => g._.buku[g._.props.SPREADSHEET_ID].getSheetByName(n)._sel;
-  return { ctx, g: g._, waktu, kirim, sheet, masuk: (nama = 'Admin', pin = '1234') => kirim('login', { nama, pin }).data.token };
+  return { ctx, g: g._, waktu, kirim, sheet, masuk: (pin = '1234') => kirim('login', { pin }).data.token };
 };

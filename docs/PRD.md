@@ -44,8 +44,8 @@ Satu aplikasi dipakai untuk satu tim. Nama, logo, dan warna dapat diganti, sehin
 | Peran | Siapa | Cara masuk |
 |---|---|---|
 | Pengunjung | Pemain, donatur, siapa saja yang punya link | Tanpa login |
-| Bendahara | Pemegang atau pencatat keuangan tim | Nama dan PIN |
-| Admin Utama | Pemilik/developer | Nama dan PIN |
+| Bendahara | Pemegang atau pencatat keuangan tim | PIN |
+| Admin Utama | Pemilik/developer | PIN |
 
 | Kemampuan | Pengunjung | Bendahara | Admin Utama |
 |---|:---:|:---:|:---:|
@@ -171,8 +171,8 @@ ID spreadsheet dan ID folder Drive disimpan di Script Properties, bukan di kode 
 
 ### F6. Login dan PIN
 
-- Admin memasukkan nama dan PIN 4-6 angka.
-- Setelah 5 kali salah, akun tersebut terkunci selama 5 menit.
+- Admin cukup memasukkan PIN 4-6 angka. Aplikasi mengenali admin dari PIN-nya, sehingga setiap admin wajib punya PIN berbeda.
+- Setelah 5 kali salah, halaman masuk terkunci selama 5 menit untuk semua orang. Admin yang sudah masuk tidak terganggu.
 - Sesi login berlaku paling lama 6 jam.
 - Selama PIN masih `1234`, aplikasi menampilkan pengingat untuk menggantinya.
 - Setelah PIN diganti atau admin dinonaktifkan, sesi lama admin tersebut langsung tidak berlaku.

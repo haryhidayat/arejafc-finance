@@ -200,6 +200,7 @@ th:first-child, td:first-child { text-align: left; }
 .foto .tombol { min-height: 44px; padding: 0 14px; font-size: 15px; }
 .galat { padding: 11px 14px; border-radius: 12px; background: var(--keluar-muda); color: #9c1616; font-size: 15px; font-weight: 600; }
 .form-masuk { display: grid; gap: 16px; max-width: 440px !important; } .form-masuk p:first-child { color: var(--teks-2); font-size: 15px; }
+.isi-pin > input { height: 64px; text-align: center; font-size: 28px; letter-spacing: .35em; }
 .berdampingan { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pratinjau { height: 190px; padding: 14px; display: grid; place-items: center; background: var(--latar); border-radius: var(--bulat); } .pratinjau img, .pratinjau svg { max-width: 100%; height: 162px; object-fit: contain; }
 .tengah { text-align: center; font-size: 15px; color: var(--teks-2); }
