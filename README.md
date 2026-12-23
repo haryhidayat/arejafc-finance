@@ -2,7 +2,7 @@
 
 Catatan kas tim sepak bola yang mudah dibaca semua orang, lengkap dengan hasil pertandingan.
 
-- **Tanpa login:** saldo, laporan, statistik, dan 10 transaksi terakhir
+- **Tanpa login:** saldo, laporan, statistik, dan daftar transaksi
 - **Admin:** mencatat uang masuk dan keluar, foto bukti, hasil pertandingan
 - **Admin Utama:** nama tim, logo, warna, kategori, admin, dan laporan bulanan lewat email
 

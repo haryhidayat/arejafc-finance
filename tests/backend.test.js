@@ -4,18 +4,24 @@ const muat = require('./muat.js');
 const trx = (o) => ({ id: randomUUID(), baru: true, tanggal: '2026-12-20', jenis: 'masuk', kategori_id: 'k-donatur', jumlah: 500000, keterangan: 'Uji', ...o });
 const PNG = 'data:image/png;base64,' + Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4, 5, 6, 7, 8, 9]).toString('base64');
 
-test('saldo, ringkasan bulanan, dan batas 10 transaksi publik', () => {
+test('saldo, ringkasan bulanan, dan 20 transaksi per halaman', () => {
   const a = muat(), t = a.masuk();
   a.kirim('saveTransaction', trx(), t);
   const r = a.kirim('saveTransaction', trx({ jenis: 'keluar', kategori_id: 'k-sewa', jumlah: 200000, tanggal: '2026-11-02', bukti: PNG }), t);
   assert.equal(r.publik.ringkasan.saldo, 300000);
   assert.deepEqual(r.publik.bulanan.map((b) => [b.bulan, b.masuk, b.keluar]), [['2026-11', 0, 200000], ['2026-12', 500000, 0]]);
-  for (let i = 0; i < 12; i++) a.kirim('saveTransaction', trx({ keterangan: 'n' + i }), t);
+  for (let i = 0; i < 23; i++) a.kirim('saveTransaction', trx({ keterangan: 'n' + i }), t);
   const p = a.kirim('getPublicData').data;
-  assert.equal(p.terakhir.length, 10);
-  assert.equal(p.terakhir[0].keterangan, 'n11');
+  assert.equal(p.terakhir.length, 20);
+  assert.equal(p.terakhir[0].keterangan, 'n22');
+  assert.equal(p.jumlah_transaksi, 25);
+  const dua = a.kirim('getTransactionPage', { halaman: 2 });
+  assert.equal(dua.data.daftar.length, 5);
+  assert.ok(!/bukti|pencatat|dicatat|file/.test(JSON.stringify(dua)));
+  assert.deepEqual([1, 2].map((h) => a.kirim('getTransactionPage', { halaman: h, jenis: 'keluar' }).data.daftar.length), [1, 0]);
+  assert.equal(a.kirim('getTransactionPage', { halaman: 0 }).ok, false);
   assert.ok(!/bukti|pencatat|dicatat|pin"|email|file/.test(JSON.stringify(p)));
-  assert.equal(a.kirim('listTransactions', {}, t).data.length, 14);
+  assert.equal(a.kirim('listTransactions', {}, t).data.length, 25);
 });
 
 test('aksi admin tanpa token ditolak, Bendahara tidak bisa mengubah pengaturan', () => {

@@ -10,6 +10,7 @@
 const NAMA_AWAL = { aplikasi: 'Areja FC Finance', tim: 'Areja FC' };
 const TZ = 'Asia/Jakarta';
 const PIN_AWAL = '1234';
+const PER_HALAMAN = 20;             // jumlah transaksi per halaman di Beranda
 const MAKS_GAMBAR = 75 * 1024;      // 75 KB
 const SESI_DETIK = 21600;           // 6 jam, batas maksimal CacheService
 const MAKS_SALAH_PIN = 5;
@@ -36,6 +37,7 @@ const KOLOM_ANGKA = ['jumlah', 'gol_kita', 'gol_lawan'];
 /** akses: publik | admin | utama. tulis: true berarti data berubah. */
 const RUTE = {
   getPublicData: { akses: 'publik', fn: function () { return dataPublik_(); } },
+  getTransactionPage: { akses: 'publik', fn: halamanTransaksi_ },
   getLogo: { akses: 'publik', fn: ambilLogo_ },
   login: { akses: 'publik', fn: login_ },
   logout: { akses: 'admin', fn: logout_ },
@@ -134,13 +136,9 @@ function dataPublik_() {
       pemegang_jabatan: atur.pemegang_jabatan
     },
     ringkasan: { saldo: masuk - keluar, masuk: masuk, keluar: keluar },
-    // Pengunjung hanya menerima 10 transaksi, tanpa info foto bukti dan pencatat.
-    terakhir: transaksi.slice(0, 10).map(function (t) {
-      return {
-        id: t.id, tanggal: t.tanggal, jenis: t.jenis, kategori_id: t.kategori_id,
-        jumlah: t.jumlah, keterangan: t.keterangan
-      };
-    }),
+    terakhir: transaksi.slice(0, PER_HALAMAN).map(transaksiPublik_),
+    jumlah_transaksi: transaksi.length,
+    per_halaman: PER_HALAMAN,
     bulanan: Object.keys(perBulan).sort().map(function (k) { return perBulan[k]; }),
     kategori: tabel_('Kategori').map(function (k) {
       return { id: k.id, nama: k.nama, jenis: k.jenis, aktif: benar_(k.aktif) };
@@ -158,6 +156,24 @@ function dataPublik_() {
     console.warn('Data publik terlalu besar untuk cache: ' + err.message);
   }
   return hasil;
+}
+
+/** Yang boleh dilihat pengunjung: tanpa info foto bukti dan pencatat. */
+function transaksiPublik_(t) {
+  return {
+    id: t.id, tanggal: t.tanggal, jenis: t.jenis, kategori_id: t.kategori_id,
+    jumlah: t.jumlah, keterangan: t.keterangan
+  };
+}
+
+/** Satu halaman transaksi untuk Beranda, bisa disaring menurut jenis. */
+function halamanTransaksi_(d) {
+  const nomor = bulat_(d.halaman, 1, 100000, 'Halaman tidak ditemukan.');
+  const daftar = transaksiAktif_().filter(function (t) { return !d.jenis || t.jenis === d.jenis; });
+  return {
+    jumlah: daftar.length,
+    daftar: daftar.slice((nomor - 1) * PER_HALAMAN, nomor * PER_HALAMAN).map(transaksiPublik_)
+  };
 }
 
 function ambilLogo_() {

@@ -96,6 +96,10 @@ small { font-size: 13px; color: var(--teks-2); }
 .info-hasil { margin: 14px 0 0; font-size: 15px; color: var(--teks-2); }
 .info-hasil + .daftar { margin-top: 8px; }
 
+.halaman-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 15px; color: var(--teks-2); white-space: nowrap; }
+.halaman-nav .tombol { padding: 0 14px; font-size: 15px; gap: 4px; } .halaman-nav .tombol:disabled { opacity: .4; }
+.daftar-tunggu { margin-top: 12px; } #judul-transaksi { scroll-margin-top: 20px; }
+
 /* ---------- Saringan ---------- */
 .saringan { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px !important; }
 .cari { grid-column: 1 / -1; position: relative; }
@@ -230,6 +234,7 @@ th:first-child, td:first-child { text-align: left; }
 @keyframes putar { to { transform: rotate(1turn); } } @keyframes denyut { to { opacity: .55; } } @keyframes naik { from { transform: translateY(28px); opacity: 0; } } @keyframes muncul { from { transform: scale(.55); opacity: 0; } } @keyframes kilau { to { transform: translateX(60%); } }
 
 /* ---------- Layar kecil dan besar ---------- */
+@media (max-width: 389px) { .halaman-nav .tombol { padding: 0 11px; font-size: 14px; } .halaman-nav .ikon { display: none; } }
 @media (max-width: 359px) { .menu a { font-size: 11px; } .isi, .kepala { padding-inline: 14px; } .pilihan-baris:not(.bungkus) { margin-inline: -14px; padding-inline: 14px; } .baris-uang { font-size: 14px; } }
 @media (min-width: 600px) { .dialog { margin: auto; border-radius: 26px; } .pembagian { grid-template-columns: auto 1fr; align-items: center; gap: 24px; } }
 @media (min-width: 900px) {

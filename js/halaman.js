@@ -73,6 +73,35 @@ function saringJenis(aktif) {
 }
 
 // ---------- Beranda ----------
+/** Isi halaman yang sedang dibuka, atau null bila masih harus diminta ke server. */
+function isiHalaman() {
+  const p = keadaan.publik;
+  const jumlah = p.jumlah_transaksi ?? p.terakhir.length;
+  // Semua transaksi sudah ada di perangkat: saring langsung tanpa menunggu server.
+  if (jumlah <= p.terakhir.length) {
+    const daftar = p.terakhir.filter((t) => !keadaan.jenis || t.jenis === keadaan.jenis);
+    return { jumlah: daftar.length, daftar };
+  }
+  if (!keadaan.jenis && keadaan.halaman === 1) return { jumlah, daftar: p.terakhir };
+  return keadaan.isiHalaman[keadaan.jenis + keadaan.halaman] || null;
+}
+
+function daftarBeranda() {
+  const isi = isiHalaman();
+  if (!isi) return `<div class="daftar-tunggu">${rangka}</div>`;
+  if (isi.galat) return `<div class="daftar">${kosong('awas', 'Transaksi belum bisa dimuat', aman(isi.galat))}<button class="tombol kedua lebar" data-aksi="ulangHalaman">Coba lagi</button></div>`;
+  if (!isi.daftar.length) {
+    return `<div class="daftar">${keadaan.publik.terakhir.length ? kosong('struk', 'Tidak ada di daftar ini', 'Pilih Semua untuk melihat transaksi lain.')
+      : kosong('dompet', 'Belum ada transaksi', admin() ? 'Ketuk tombol + untuk mencatat yang pertama.' : 'Catatan kas akan muncul di sini.')}</div>`;
+  }
+  const akhir = Math.ceil(isi.jumlah / (keadaan.publik.per_halaman || 20));
+  const n = keadaan.halaman;
+  return `<div class="daftar">${kelompokTanggal(isi.daftar, false)}</div>${akhir > 1 ? `<nav class="halaman-nav" aria-label="Halaman transaksi">
+    <button class="tombol kedua" data-aksi="pindahHalaman" data-ke="${n - 1}"${n <= 1 ? ' disabled' : ''}>${ikon('kiri')}Sebelumnya</button>
+    <span aria-live="polite">${n} dari ${akhir}</span>
+    <button class="tombol kedua" data-aksi="pindahHalaman" data-ke="${n + 1}"${n >= akhir ? ' disabled' : ''}>Berikutnya${ikon('kanan')}</button></nav>` : ''}`;
+}
+
 function halamanBeranda() {
   const p = keadaan.publik;
   const r = p?.ringkasan;
@@ -80,14 +109,11 @@ function halamanBeranda() {
     <dl class="dua-angka"><div><dt>${ikon('masuk')}Uang masuk</dt><dd>${r ? rupiah(r.masuk) : '-'}</dd></div><div><dt>${ikon('keluar')}Uang keluar</dt><dd>${r ? rupiah(r.keluar) : '-'}</dd></div></dl>`);
   if (!p) return [kepala, rangka];
 
-  const daftar = p.terakhir.filter((t) => !keadaan.jenis || t.jenis === keadaan.jenis);
   const laga = p.pertandingan[0];
   const isi = `${admin()?.pin_awal ? `<button class="peringatan" data-aksi="gantiPin">${ikon('kunci')}<span><strong>PIN Anda masih 1234</strong>Ketuk untuk menggantinya sekarang.</span></button>` : ''}
-    <section class="kolom-utama"><div class="judul-baris"><h2>10 transaksi terakhir</h2>${admin() ? '<a href="#transaksi">Lihat semua</a>' : ''}</div>
+    <section class="kolom-utama"><div class="judul-baris"><h2 id="judul-transaksi">Transaksi terakhir</h2>${admin() ? '<a href="#transaksi">Lihat semua</a>' : ''}</div>
       ${saringJenis(keadaan.jenis)}
-      <div class="daftar">${daftar.length ? kelompokTanggal(daftar, false)
-        : p.terakhir.length ? kosong('struk', 'Tidak ada di daftar ini', 'Pilih Semua untuk melihat transaksi lain.')
-          : kosong('dompet', 'Belum ada transaksi', admin() ? 'Ketuk tombol + untuk mencatat yang pertama.' : 'Catatan kas akan muncul di sini.')}</div></section>
+      <div id="daftar-beranda">${daftarBeranda()}</div></section>
     <aside class="kolom-samping">
       ${p.pengaturan.pemegang_nama ? `<div class="kartu pemegang">${ikon('pemegang')}<div><small>${aman(p.pengaturan.pemegang_jabatan || 'Pemegang keuangan')}</small><strong>${aman(p.pengaturan.pemegang_nama)}</strong></div></div>` : ''}
       ${laga ? `<div class="judul-baris"><h2>Hasil terakhir</h2><a href="#pertandingan">Semua hasil</a></div>${papanSkor(laga, false)}` : ''}

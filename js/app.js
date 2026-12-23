@@ -6,6 +6,8 @@ const keadaan = {
   transaksi: null,
   rute: 'beranda',
   jenis: '',
+  halaman: 1,
+  isiHalaman: {},          // halaman transaksi Beranda yang sudah diambil
   jenisLaporan: 'keluar',
   bulan: '',
   saring: { teks: '', bulan: '', kategori: '', batas: 50 }
@@ -35,6 +37,7 @@ function gambar() {
     $('#isi').focus({ preventScroll: true });
   }
   if (rute === 'transaksi' && !keadaan.transaksi) muatTransaksi();
+  if (rute === 'beranda' && keadaan.publik && !isiHalaman()) muatHalaman();
 }
 
 function pakaiTampilan() {
@@ -57,6 +60,7 @@ function beriPesan(teks, galat) {
 // ---------- Data ----------
 function terimaPublik(data) {
   keadaan.publik = data;
+  keadaan.isiHalaman = {};
   simpanan.taruh('publik', data);
   const p = data.pengaturan;
   if (p.logo_mode === 'unggah' && simpanan.ambil('logo')?.versi !== p.logo_versi) muatLogo();
@@ -87,6 +91,23 @@ async function muatPublik(beritahu) {
       $('#isi').innerHTML = `<div class="kosong">${ikon('awas')}<strong>Data belum bisa dimuat</strong><p>${aman(err.message)}</p><button class="tombol" data-aksi="muatUlang">Coba lagi</button></div>`;
     }
   } finally { document.body.classList.remove('memuat'); }
+}
+
+async function muatHalaman() {
+  const wadah = keadaan.isiHalaman;           // diganti baru setiap data berubah
+  const { jenis, halaman } = keadaan;
+  const kunci = jenis + halaman;
+  let isi;
+  try {
+    isi = await panggil('getTransactionPage', { jenis, halaman });
+  } catch (err) { isi = { galat: err.message }; }
+  if (wadah !== keadaan.isiHalaman) return;
+  wadah[kunci] = isi;
+  if (kunci !== keadaan.jenis + keadaan.halaman) return;
+  // Halaman terakhir bisa hilang setelah ada transaksi yang dihapus.
+  if (!isi.galat && !isi.daftar.length && halaman > 1) { keadaan.halaman = 1; gambar(); return; }
+  const tempat = $('#daftar-beranda');
+  if (tempat) tempat.innerHTML = daftarBeranda();
 }
 
 async function muatTransaksi() {
@@ -121,7 +142,13 @@ const AKSI = {
     if (!keadaan.publik) return beriPesan('Tunggu sampai data selesai dimuat.', true);
     if (keadaan.rute === 'pertandingan') formLaga(); else formTransaksi();
   },
-  saringJenis(t) { keadaan.jenis = t.dataset.jenis; gambar(); },
+  saringJenis(t) { keadaan.jenis = t.dataset.jenis; keadaan.halaman = 1; gambar(); },
+  pindahHalaman(t) {
+    keadaan.halaman = Number(t.dataset.ke);
+    gambar();
+    $('#judul-transaksi').scrollIntoView({ block: 'start' });
+  },
+  ulangHalaman() { delete keadaan.isiHalaman[keadaan.jenis + keadaan.halaman]; gambar(); },
   jenisLaporan(t) { keadaan.jenisLaporan = t.dataset.jenis; gambar(); },
   pilihBulan(t) { keadaan.bulan = t.dataset.bulan; gambar(); },
   lebihBanyak() { keadaan.saring.batas += 50; $('#hasil-saring').innerHTML = hasilSaring(); },

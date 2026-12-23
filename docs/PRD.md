@@ -14,7 +14,7 @@ Aplikasi catatan keuangan tim sepak bola berbasis Google Apps Script
 
 ## 1. Ringkasan Eksekutif
 
-Areja FC Finance adalah aplikasi web untuk mencatat uang masuk dan uang keluar tim sepak bola. Siapa saja yang punya link dapat melihat saldo, laporan, dan 10 transaksi terakhir tanpa login. Hanya admin yang dapat mencatat atau mengubah data.
+Areja FC Finance adalah aplikasi web untuk mencatat uang masuk dan uang keluar tim sepak bola. Siapa saja yang punya link dapat melihat saldo, laporan, dan daftar transaksi tanpa login. Hanya admin yang dapat mencatat atau mengubah data.
 
 Hasil pertandingan dan statistik menang/seri/kalah tersedia sebagai menu kedua.
 
@@ -50,8 +50,8 @@ Satu aplikasi dipakai untuk satu tim. Nama, logo, dan warna dapat diganti, sehin
 | Kemampuan | Pengunjung | Bendahara | Admin Utama |
 |---|:---:|:---:|:---:|
 | Lihat saldo, laporan, grafik | Ya | Ya | Ya |
-| Lihat 10 transaksi terakhir | Ya | Ya | Ya |
-| Lihat, cari, dan saring semua transaksi | – | Ya | Ya |
+| Lihat daftar transaksi di Beranda (20 per halaman) | Ya | Ya | Ya |
+| Cari dan saring lengkap semua transaksi | – | Ya | Ya |
 | Lihat foto bukti | – | Ya | Ya |
 | Tambah, ubah, hapus transaksi | – | Ya | Ya |
 | Lihat riwayat dan statistik pertandingan | Ya | Ya | Ya |
@@ -133,10 +133,10 @@ ID spreadsheet dan ID folder Drive disimpan di Script Properties, bukan di kode 
 
 - Menampilkan logo, nama tim, saldo, total masuk, dan total keluar.
 - Saldo = seluruh pemasukan dikurangi seluruh pengeluaran yang tidak dihapus.
-- Menampilkan 10 transaksi terakhir, diurutkan dari tanggal terbaru.
+- Menampilkan 20 transaksi per halaman, diurutkan dari tanggal terbaru. Tombol Sebelumnya dan Berikutnya muncul bila lebih dari 20.
 - Pemasukan berwarna hijau dengan tanda `+`, pengeluaran merah dengan tanda `-`. Makna tidak hanya bergantung pada warna.
 - Menampilkan nama dan jabatan pemegang keuangan.
-- Server tidak mengirim lebih dari 10 transaksi kepada pengunjung, dan tidak menyertakan informasi foto bukti.
+- Server mengirim paling banyak 20 transaksi per permintaan kepada pengunjung, tanpa informasi foto bukti dan pencatat.
 
 ### F2. Catat transaksi (admin)
 
@@ -223,7 +223,7 @@ ID spreadsheet dan ID folder Drive disimpan di Script Properties, bukan di kode 
 ### 6.3 Keamanan dan privasi
 
 - **Risiko yang diterima pemilik:** PIN tersimpan apa adanya. Siapa pun yang dapat membuka spreadsheet dapat membaca PIN. Spreadsheet karena itu tidak boleh dibagikan.
-- **Risiko yang diterima pemilik:** laporan terbuka bagi siapa saja yang punya link. Nama dalam keterangan 10 transaksi terakhir ikut terlihat.
+- **Risiko yang diterima pemilik:** laporan terbuka bagi siapa saja yang punya link. Nama dalam keterangan semua transaksi ikut terlihat.
 - Form mengingatkan admin agar tidak menulis nomor rekening atau nomor telepon di keterangan.
 - Semua masukan divalidasi di server dan ditampilkan sebagai teks biasa untuk mencegah penyisipan kode. Teks yang diawali tanda rumus tidak boleh dijalankan sebagai rumus di Sheets.
 - Repo tidak memuat PIN aktif, email pribadi, atau ID spreadsheet.
@@ -273,7 +273,7 @@ Format jawaban server: `{ "ok": true, "data": {} }` atau `{ "ok": false, "error"
 
 | Aksi | Akses |
 |---|---|
-| `getPublicData` (saldo, laporan, dan pertandingan sekaligus), `getLogo`, `login` | Publik |
+| `getPublicData` (saldo, laporan, dan pertandingan sekaligus), `getTransactionPage`, `getLogo`, `login` | Publik |
 | `logout`, `changeOwnPin` | Admin |
 | `listTransactions`, `saveTransaction`, `deleteTransaction`, `getProof` | Admin |
 | `saveMatch`, `deleteMatch` | Admin |
@@ -310,7 +310,7 @@ Fungsi `setup()` harus aman dijalankan ulang tanpa menghapus data. Pada akun Git
 
 | No | Skenario | Hasil yang diharapkan |
 |---|---|---|
-| 1 | Buka tanpa login | Tampil saldo, laporan, dan paling banyak 10 transaksi |
+| 1 | Buka tanpa login | Tampil saldo, laporan, dan 20 transaksi per halaman |
 | 2 | Panggil aksi admin tanpa token | Ditolak server |
 | 3 | Masuk Rp500.000, keluar Rp200.000 | Saldo bertambah Rp300.000 |
 | 4 | Unggah foto 5 MB | Tersimpan di bawah 75 KB dan tetap terbaca |
